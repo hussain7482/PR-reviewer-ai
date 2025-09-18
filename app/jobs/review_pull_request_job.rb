@@ -9,5 +9,3 @@ class ReviewPullRequestJob < ApplicationJob
     ::PrAgent.new(repo: full_repo, pr_number: pr_number, logger: Rails.logger).review_pr
   end
 end
-
-
