@@ -22,7 +22,7 @@ class WebhooksController < ApplicationController
 
   def handle_issue_comment(payload)
     body = payload.dig("comment", "body").to_s.downcase
-    return unless body.include?("review_me")
+    return unless body.include?("@pr-review-bot1")
 
     # For PR comments, GitHub sends issue with a pull_request key
     pull_request = payload.dig("issue", "pull_request")
