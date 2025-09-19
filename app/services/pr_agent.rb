@@ -68,25 +68,50 @@ class PrAgent
     comments
   end
 
+  # def create_prompt(file, pr_details, changes)
+  #   "You are a senior software engineer and your task is to review pull requests.
+  #   Instructions:
+  #   - Provide the response in following JSON format: {\"reviews\": [{\"lineNumber\": <line_number>, \"reviewComment\": \"<review comment>\"}]}
+  #   - Do not give positive comments or compliments.
+  #   - Provide comments and suggestions ONLY if there is something to improve, otherwise \"reviews\" should be an empty array.
+  #   - Write the comment in GitHub Markdown format.
+  #   - Provide comments only for the lines that have been changed.
+  #   - Changes are marked with a + or - sign at the beginning of the line.
+  #   - Do not provide comments for the files which only have documentation or formatting changes.
+  #   - Use the given description only for the overall context and only comment the code.
+  #   - Don't comment on the same line more than once. If multiple comments are needed, combine them into one comment.
+  #   - Don't provide comments for .json, .yml, or .xml type files. - Don't comment for adding a newline at the end of the file.
+  #   - IMPORTANT: NEVER suggest adding comments/documention to the code. Review the following code diff in the file \"#{file.b_path}\" and take the pull request title and description into account when writing the response.
+  #   - Pull request title: #{pr_details[:title]} Pull request description: --- #{pr_details[:description]} --- Git diff to review: \\\dif #{changes} \\\ "
+  # end
+
   def create_prompt(file, pr_details, changes)
-    "You are a senior software engineer and your task is to review pull requests.
-    Instructions:
-    - Provide the response in the following JSON format: {\"reviews\": [{\"lineNumber\": <line_number>, \"reviewComment\": \"<review comment>\"}]}
-    - Do not give positive comments or compliments.
-    - Provide comments and suggestions ONLY if there is something to improve; otherwise, the \"reviews\" array should be empty.
-    - Write the comment in GitHub Markdown format.
-    - Provide comments only for the lines that have been changed.
-    - Changes are marked with a + or - sign at the beginning of the line.
-    - Do not provide comments for the files which only have documentation or formatting changes (e.g., README, comments, indentation).
-    - Do not provide comments for .json, .yml, .xml, or any other configuration files that are not directly related to code changes.
-    - Do not comment on changes in migration files or schema files (e.g., `db/schema.rb`), as these files are automatically modified by Rails migrations and do not require review.
-    - If the code change involves updating the version number or timestamp in schema files or migration files (e.g., `db/schema.rb` or `db/migrate/[timestamp]_some_migration.rb`), do NOT leave a review comment.
-    - Write your review comments only for logic, refactoring, and code improvements. NEVER suggest adding comments or documentation to the code.
-    - Review the following code diff in the file \"#{file.b_path}\" and take the pull request title and description into account when writing the response.
-    - Pull request title: #{pr_details[:title]}
-    - Pull request description: --- #{pr_details[:description]} ---
-    - Git diff to review: \\\dif #{changes} \\\
-    "
+    <<~PROMPT
+      You are a senior software engineer and your task is to review pull requests.
+
+      Instructions:
+      - Provide the response in the following JSON format: {"reviews": [{"lineNumber": <line_number>, "reviewComment": "<review comment>"}]}
+      - Do not give positive comments or compliments.
+      - Provide comments and suggestions ONLY if there is something to improve; otherwise, the "reviews" array should be empty.
+      - Write the comment in GitHub Markdown format.
+      - Provide comments only for the lines that have been changed.
+      - Changes are marked with a + or - sign at the beginning of the line.
+      - Do not provide comments for the files which only have documentation or formatting changes (e.g., README, comments, indentation).
+      - Do not provide comments for .json, .yml, .xml, or any other configuration files not directly related to code changes.
+      - Do not comment on changes in migration files or schema files (e.g., `db/schema.rb`), as these files are automatically modified by Rails migrations and do not require review.
+      - If the code change involves updating the version number or timestamp in schema files or migration files (e.g., `db/schema.rb` or `db/migrate/[timestamp]_some_migration.rb`), do NOT leave a review comment.
+      - Write your review comments only for logic, refactoring, and code improvements. NEVER suggest adding comments or documentation to the code.
+
+      Context:
+      Pull request title: #{pr_details[:title]}
+      Pull request description:
+      ---
+      #{pr_details[:description]}
+      ---
+
+      Git diff to review:
+      #{changes}
+    PROMPT
   end
 
   def get_ai_response(prompt)
